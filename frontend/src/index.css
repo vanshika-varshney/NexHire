@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+@layer base {
+  body {
+    @apply bg-navy text-gray-100 font-sans antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-navy-100;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-purple/40 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-purple/60;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl
+           bg-purple hover:bg-purple-light text-white font-semibold
+           transition-all duration-200 shadow-glow hover:scale-[1.02] active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl
+           border border-cyan/30 text-cyan hover:bg-cyan/10 font-semibold
+           transition-all duration-200 hover:scale-[1.02] active:scale-[0.98];
+  }
+
+  .btn-lime {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl
+           bg-lime text-navy font-bold transition-all duration-200
+           hover:bg-lime-light hover:scale-[1.02] active:scale-[0.98] shadow-glow-lime;
+  }
+
+  .card {
+    @apply bg-navy-50 border border-white/5 rounded-2xl p-6
+           backdrop-blur-sm hover:border-purple/20 transition-colors duration-300;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl bg-navy-100 border border-white/10
+           text-white placeholder-gray-500 focus:outline-none focus:border-purple/50
+           focus:ring-1 focus:ring-purple/30 transition-all duration-200;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-gray-400 mb-1.5;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .section-title {
+    @apply text-2xl md:text-3xl font-display font-bold text-white;
+  }
+}
