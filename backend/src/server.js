@@ -1,14 +1,16 @@
 const dns = require("dns");
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
-require("dotenv").config();
+const path = require("path");
+
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 
 const app = require("./app");
 const connectDB = require("./config/db");
 
-connectDB();
-
 const PORT = process.env.PORT || 5500;
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
 });

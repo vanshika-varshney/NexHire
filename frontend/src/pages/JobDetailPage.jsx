@@ -1,21 +1,82 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Clock, MapPin, Users } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { mockJobs } from '../data/mockData';
+import LoadingSpinner from '../components/LoadingSpinner';
+import api from '../services/axios';
+import { useToast } from '../context/ToastContext';
 
 export default function JobDetailPage() {
   const { id } = useParams();
-  const job = mockJobs.find((item) => item.id === id);
+  const { addToast } = useToast();
+  const [job, setJob] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [applied, setApplied] = useState(false);
 
-  if (!job) {
+  useEffect(() => {
+    const fetchJob = async () => {
+      setLoading(true);
+      setError('');
+      setApplied(false);
+
+      try {
+        const res = await api.get(`/jobs/${id}`);
+        setJob(res.data.job || null);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Unable to load job details.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchJob();
+  }, [id]);
+
+  const handleApply = async () => {
+    try {
+      const res = await api.post(`/applications/${id}`);
+      setApplied(true);
+      addToast(res.data.message || 'Application submitted successfully', 'success');
+    } catch (err) {
+      const message = err.response?.data?.message || 'Unable to apply for this job.';
+      addToast(message, 'error');
+      if (err.response?.status === 400) {
+        setApplied(true);
+      }
+    }
+  };
+
+  const formatPostedDate = (value) => {
+    if (!value) return 'Recently posted';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'Recently posted';
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-navy">
+        <Navbar />
+        <div className="px-4 py-24 sm:px-6 lg:px-8">
+          <div className="max-w-4xl mx-auto card flex justify-center py-16">
+            <LoadingSpinner />
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (error || !job) {
     return (
       <div className="min-h-screen bg-navy">
         <Navbar />
         <div className="px-4 py-24 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto card">
             <h1 className="section-title">Job not found</h1>
-            <p className="text-gray-400 mt-2">The requested opportunity is unavailable right now.</p>
+            <p className="text-gray-400 mt-2">{error || 'The requested opportunity is unavailable right now.'}</p>
             <Link to="/jobs" className="btn-secondary mt-6 inline-flex items-center gap-2">
               <ArrowLeft className="w-4 h-4" /> Back to jobs
             </Link>
@@ -46,8 +107,8 @@ export default function JobDetailPage() {
 
           <div className="flex flex-wrap gap-4 text-sm text-gray-500 mt-6">
             <span className="flex items-center gap-2"><MapPin className="w-4 h-4" /> {job.location}</span>
-            <span className="flex items-center gap-2"><Clock className="w-4 h-4" /> {job.posted}</span>
-            <span className="flex items-center gap-2"><Users className="w-4 h-4" /> {job.applicants} applicants</span>
+            <span className="flex items-center gap-2"><Clock className="w-4 h-4" /> {formatPostedDate(job.createdAt)}</span>
+            <span className="flex items-center gap-2"><Users className="w-4 h-4" /> {job.applicants || 0} applicants</span>
           </div>
 
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-[1.3fr_0.7fr] gap-8">
@@ -57,7 +118,7 @@ export default function JobDetailPage() {
 
               <h2 className="text-xl font-semibold text-white mt-8 mb-3">Requirements</h2>
               <ul className="list-disc list-inside text-gray-400 space-y-2">
-                {job.requirements.map((requirement) => (
+                {(job.requirements || []).map((requirement) => (
                   <li key={requirement}>{requirement}</li>
                 ))}
               </ul>
@@ -66,13 +127,17 @@ export default function JobDetailPage() {
             <div className="card !p-6">
               <h3 className="text-lg font-semibold text-white">Skills</h3>
               <div className="flex flex-wrap gap-2 mt-4">
-                {job.skills.map((skill) => (
+                {(job.skills || []).map((skill) => (
                   <span key={skill} className="badge bg-white/5 text-gray-400">{skill}</span>
                 ))}
               </div>
-              <Link to="/register" className="btn-primary w-full mt-6 justify-center">
-                Apply Now
-              </Link>
+              <button
+                onClick={handleApply}
+                disabled={applied}
+                className="btn-primary w-full mt-6 justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {applied ? 'Applied' : 'Apply Now'}
+              </button>
             </div>
           </div>
         </div>

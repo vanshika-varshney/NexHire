@@ -32,6 +32,11 @@ const userSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    role: {
+      type: String,
+      enum: ['student', 'recruiter'],
+      default: 'student',
+    },
     skills: {
       type: [String],
       default: [],

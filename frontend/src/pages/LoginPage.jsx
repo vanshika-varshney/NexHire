@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import api from '../services/axios';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -22,13 +23,22 @@ export default function LoginPage() {
       addToast('Please fill in all fields', 'error');
       return;
     }
+
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1000));
-    localStorage.setItem('nexhire_token', 'demo-token');
-    localStorage.setItem('nexhire_user', JSON.stringify({ email, role }));
-    addToast('Login successful!', 'success');
-    navigate(role === 'recruiter' ? '/dashboard/recruiter' : '/dashboard/student');
-    setLoading(false);
+
+    try {
+      const res = await api.post('/auth/login', { email, password });
+      const { token, user } = res.data;
+
+      localStorage.setItem('nexhire_token', token);
+      localStorage.setItem('nexhire_user', JSON.stringify({ ...user, role }));
+      addToast('Login successful!', 'success');
+      navigate(role === 'recruiter' ? '/dashboard/recruiter' : '/dashboard/student');
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Unable to sign in right now', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

@@ -7,10 +7,12 @@ const {
     registerUser,
     loginUser,
     getProfile,
+    updateProfile,
     uploadResume
 } = require("../controllers/authController");
 
 router.get("/profile", authMiddleware, getProfile);
+router.put("/profile", authMiddleware, updateProfile);
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.post(

@@ -36,6 +36,9 @@ function App() {
           <Route index element={<StudentDashboard />} />
           <Route path="student" element={<StudentDashboard />} />
           <Route path="recruiter" element={<RecruiterDashboard />} />
+          <Route path="recruiter/create" element={<RecruiterDashboard />} />
+          <Route path="recruiter/jobs" element={<RecruiterDashboard />} />
+          <Route path="recruiter/applicants" element={<RecruiterDashboard />} />
         </Route>
       </Routes>
       <Toast />

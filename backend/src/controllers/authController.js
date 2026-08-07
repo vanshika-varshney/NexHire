@@ -4,7 +4,7 @@ const jwt = require("jsonwebtoken");
 
 const registerUser = async (req, res) => {
 
-    const { name, email, password, college, branch, year } = req.body;
+    const { name, email, password, college, branch, year, role = "student" } = req.body;
 
     const existingUser = await User.findOne({ email });
 
@@ -21,16 +21,23 @@ const registerUser = async (req, res) => {
         password: hashedPassword,
         college,
         branch,
-        year
+        year,
+        role
     });
-    return res.status(201).json({
-    success: true,
-    message: "User Registered Successfully",
-    user
-});
 
-    return res.status(200).json({
-        message: "Register API Working"
+    const token = jwt.sign(
+        { id: user._id, role: user.role },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" }
+    );
+
+    user.password = undefined;
+
+    return res.status(201).json({
+        success: true,
+        message: "User Registered Successfully",
+        token,
+        user
     });
 
 };
@@ -63,7 +70,8 @@ const loginUser = async (req, res) => {
         // Generate JWT
         const token = jwt.sign(
             {
-                id: user._id
+                id: user._id,
+                role: user.role
             },
             process.env.JWT_SECRET,
             {
@@ -95,6 +103,47 @@ const getProfile = async (req, res) => {
     try {
 
         const user = await User.findById(req.user.id);
+
+        user.password = undefined;
+
+        return res.status(200).json({
+            success: true,
+            user
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+
+    }
+
+};
+
+const updateProfile = async (req, res) => {
+
+    try {
+
+        const allowedFields = ["name", "college", "branch", "year"];
+        const updates = {};
+
+        allowedFields.forEach((field) => {
+            if (req.body[field] !== undefined) updates[field] = req.body[field];
+        });
+
+        const user = await User.findByIdAndUpdate(req.user.id, updates, {
+            new: true,
+            runValidators: true,
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
 
         user.password = undefined;
 
@@ -152,5 +201,6 @@ module.exports = {
     registerUser,
     loginUser,
     getProfile,
+    updateProfile,
     uploadResume
 };

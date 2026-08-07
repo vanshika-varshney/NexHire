@@ -6,7 +6,24 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { features } from '../data/mockData';
+
+const features = [
+  {
+    title: 'AI Resume Scoring',
+    description: 'Get actionable ATS insights and personalized recommendations from your resume.',
+    icon: 'Brain',
+  },
+  {
+    title: 'Smart Job Matching',
+    description: 'Discover opportunities tailored to your skills, experience, and career goals.',
+    icon: 'Target',
+  },
+  {
+    title: 'Recruiter-Friendly Workflows',
+    description: 'Help hiring teams review applicants faster with a polished, efficient experience.',
+    icon: 'Users',
+  },
+];
 
 const iconMap = { Brain, Target, Zap, BarChart3, Shield, Users };
 

@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import api from '../services/axios';
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -25,13 +26,27 @@ export default function RegisterPage() {
       addToast('Please fill in required fields', 'error');
       return;
     }
+
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1200));
-    localStorage.setItem('nexhire_token', 'demo-token');
-    localStorage.setItem('nexhire_user', JSON.stringify({ ...form, role }));
-    addToast('Account created successfully!', 'success');
-    navigate(role === 'recruiter' ? '/dashboard/recruiter' : '/dashboard/student');
-    setLoading(false);
+
+    try {
+      const payload = {
+        ...form,
+        year: Number(form.year),
+      };
+
+      const res = await api.post('/auth/register', payload);
+      const { token, user } = res.data;
+
+      localStorage.setItem('nexhire_token', token);
+      localStorage.setItem('nexhire_user', JSON.stringify({ ...user, role }));
+      addToast('Account created successfully!', 'success');
+      navigate(role === 'recruiter' ? '/dashboard/recruiter' : '/dashboard/student');
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Unable to create account right now', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
